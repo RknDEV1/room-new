@@ -85,6 +85,8 @@ struct CleanerView: View {
                 Divider()
                 cleanerList
                     .listStyle(.insetGrouped)
+                    .scrollContentBackground(.hidden)
+                    .background(AppTheme.groupedBackground)
             }
             .navigationTitle(language.text("cleaner.title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -182,10 +184,12 @@ struct CleanerView: View {
             LabeledContent(language.text("cleaner.available")) {
                 Text(sizeText(totalAvailableBytes))
                     .monospacedDigit()
+                    .fontWeight(.medium)
             }
             LabeledContent(language.text("cleaner.selected")) {
                 Text(language.text("cleaner.selected_summary", Int64(selectedBundleIDs.count), sizeText(selectedBytes)))
                     .monospacedDigit()
+                    .fontWeight(.semibold)
             }
             if totalFreedBytes > 0 {
                 LabeledContent(language.text("cleaner.history_total")) {
@@ -267,12 +271,14 @@ struct CleanerView: View {
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
                     .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(record.app.bundleID)
                     .font(.caption2.monospaced())
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
+            .layoutPriority(1)
 
             Spacer(minLength: 8)
 
@@ -292,7 +298,8 @@ struct CleanerView: View {
                 .accessibilityHidden(true)
         }
         .contentShape(Rectangle())
-        .padding(.vertical, 2)
+        .padding(.vertical, 8)
+        .frame(minHeight: AppTheme.minimumTapTarget)
         .accessibilityElement(children: .combine)
         .accessibilityValue(
             selectedBundleIDs.contains(record.id)
@@ -324,7 +331,7 @@ struct CleanerView: View {
 
     private var settingsButton: some View {
         Button { onOpenSettings() } label: {
-            Image(systemName: "gearshape")
+            AppToolbarIcon(systemName: "gearshape")
         }
         .accessibilityLabel(language.text("settings.title"))
     }
@@ -435,7 +442,7 @@ struct CleanerView: View {
                 } else {
                     Image(systemName: "checkmark.circle")
                         .font(.system(size: AppTheme.emptyIconSize, weight: .light))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(AppTheme.accent)
                     Text(language.text("cleaner.empty_title"))
                         .font(.headline)
                     Text(language.text("cleaner.empty_message"))
@@ -448,7 +455,7 @@ struct CleanerView: View {
             }
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 32)
+            .padding(.vertical, 36)
         }
     }
 

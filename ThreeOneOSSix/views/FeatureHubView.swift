@@ -36,7 +36,7 @@ struct FeatureHubView: View {
                         }
                     }
                 } header: {
-                    Text(language.text("home.status"))
+                    sectionHeader("home.status")
                 }
 
                 Section {
@@ -103,7 +103,7 @@ struct FeatureHubView: View {
                         )
                     }
                 } header: {
-                    Text(language.text("home.section.device"))
+                    sectionHeader("home.section.device")
                 }
 
                 Section {
@@ -146,7 +146,7 @@ struct FeatureHubView: View {
                         )
                     }
                 } header: {
-                    Text(language.text("home.section.apps"))
+                    sectionHeader("home.section.apps")
                 }
 
                 Section {
@@ -254,7 +254,7 @@ struct FeatureHubView: View {
                     }
                     .badge(taskCenter.pendingResumes.count)
                 } header: {
-                    Text(language.text("home.section.data"))
+                    sectionHeader("home.section.data")
                 }
 
                 Section {
@@ -289,10 +289,12 @@ struct FeatureHubView: View {
                     }
                     .buttonStyle(.plain)
                 } header: {
-                    Text(language.text("home.section.about"))
+                    sectionHeader("home.section.about")
                 }
             }
             .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(AppTheme.groupedBackground)
             .navigationTitle(language.text("tab.features"))
             .navigationBarTitleDisplayMode(.inline)
             .opacity(entranceShown ? 1 : 0)
@@ -309,11 +311,9 @@ struct FeatureHubView: View {
                 taskCenter.refreshPendingResumes()
             }
             .toolbar {
-                AppUtilityToolbar(
-                    language: language,
-                    onOpenSettings: onOpenSettings,
-                    onOpenLogs: onOpenLogs
-                )
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    utilityMenu
+                }
             }
         }
     }
@@ -324,16 +324,41 @@ struct FeatureHubView: View {
         icon: String
     ) -> some View {
         HStack(spacing: 12) {
-            AppRowIcon(systemName: icon)
+            AppRowIcon(systemName: icon, symbolSize: 18, frameSize: 38)
             VStack(alignment: .leading, spacing: 2) {
                 Text(language.text(titleKey))
+                    .font(.body.weight(.semibold))
                     .foregroundStyle(.primary)
                 Text(language.text(detail))
-                    .font(.caption)
+                    .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 2)
+        .padding(.vertical, 8)
+        .frame(minHeight: 68, alignment: .leading)
+    }
+
+    private func sectionHeader(_ key: String) -> some View {
+        Text(language.text(key))
+            .font(.headline.weight(.semibold))
+            .foregroundStyle(.primary)
+            .textCase(nil)
+            .padding(.top, 6)
+    }
+
+    private var utilityMenu: some View {
+        Menu {
+            Button(action: onOpenSettings) {
+                Label(language.text("settings.title"), systemImage: "gearshape")
+            }
+            Button(action: onOpenLogs) {
+                Label(language.text("accessibility.open_logs"), systemImage: "apple.terminal")
+            }
+        } label: {
+            AppToolbarIcon(systemName: "gearshape")
+        }
+        .accessibilityLabel(language.text("accessibility.open_settings"))
     }
 
     private var appVersion: String {

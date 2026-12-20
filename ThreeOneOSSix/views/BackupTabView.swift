@@ -27,6 +27,9 @@ struct BackupTabView: View {
                 saveArchiveSection
                 activitySection
             }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(AppTheme.groupedBackground)
             .navigationTitle(language.text("backup.tab.title"))
             .navigationBarTitleDisplayMode(.inline)
             .refreshable {
@@ -43,7 +46,7 @@ struct BackupTabView: View {
                         }
                         .disabled(isBusy)
                     } label: {
-                        Image(systemName: "plus.circle")
+                        AppToolbarIcon(systemName: "plus")
                     }
                     .accessibilityLabel(language.text("fullbackup.create"))
                 }
@@ -72,7 +75,7 @@ struct BackupTabView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(language.text("migration.resume.pending"))
                                 .font(.subheadline.weight(.semibold))
-                                .foregroundStyle(.orange)
+                                .foregroundStyle(AppTheme.accent)
                             Text("\(receipt.plan.sourceBundleID) → \(receipt.plan.targetBundleID) · \(language.text("migration.mode.\(receipt.plan.mode.rawValue)"))")
                                 .font(.caption.monospaced())
                                 .foregroundStyle(.secondary)
@@ -101,11 +104,14 @@ struct BackupTabView: View {
     private var snapshotSection: some View {
         Section {
             LabeledContent(language.text("backup.tab.snapshot_count")) {
-                Text("\(records.count)").monospacedDigit()
+                Text("\(records.count)")
+                    .monospacedDigit()
+                    .fontWeight(.semibold)
             }
             LabeledContent(language.text("backup.tab.storage_usage")) {
                 Text(ByteCountFormatter.string(fromByteCount: storageUsage, countStyle: .file))
                     .monospacedDigit()
+                    .fontWeight(.medium)
             }
             NavigationLink {
                 BackupCenterView()
@@ -120,9 +126,10 @@ struct BackupTabView: View {
     private var fullBackupSection: some View {
         Section {
             if fullBackups.isEmpty {
-                Text(language.text("fullbackup.empty"))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                emptyStatus(
+                    "externaldrive",
+                    text: language.text("fullbackup.empty")
+                )
             }
             ForEach(fullBackups) { backup in
                 HStack {
@@ -138,11 +145,16 @@ struct BackupTabView: View {
                         restoreFull(backup)
                     } label: {
                         Image(systemName: "arrow.uturn.backward.circle")
+                            .frame(
+                                minWidth: AppTheme.minimumTapTarget,
+                                minHeight: AppTheme.minimumTapTarget
+                            )
                     }
                     .buttonStyle(.borderless)
                     .disabled(isBusy)
                     .accessibilityLabel(language.text("backup.restore"))
                 }
+                .frame(minHeight: 56)
                 .contextMenu {
                     Button(role: .destructive) {
                         FullBackupService.delete(backup)
@@ -168,9 +180,7 @@ struct BackupTabView: View {
     private var saveArchiveSection: some View {
         Section {
             if saveBackups.isEmpty {
-                Text(language.text("savebackup.empty"))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                emptyStatus("doc", text: language.text("savebackup.empty"))
             }
             ForEach(saveBackups.prefix(5)) { entry in
                 VStack(alignment: .leading, spacing: 2) {
@@ -184,6 +194,8 @@ struct BackupTabView: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
+                .padding(.vertical, 4)
+                .frame(minHeight: 52, alignment: .leading)
             }
             if saveBackups.count > 5 {
                 Text(language.text("backup.tab.more_archives", saveBackups.count - 5))
@@ -203,15 +215,21 @@ struct BackupTabView: View {
     private var activitySection: some View {
         Section {
             if activity.isEmpty {
-                Text(language.text("backup.tab.activity_empty"))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                emptyStatus(
+                    "clock.arrow.circlepath",
+                    text: language.text("backup.tab.activity_empty")
+                )
             }
             ForEach(activity.prefix(20)) { event in
                 HStack(spacing: 10) {
                     Image(systemName: icon(for: event.kind))
+                        .font(.system(size: 15, weight: .medium))
                         .foregroundStyle(tint(for: event.kind))
-                        .frame(width: 22)
+                        .frame(width: 34, height: 34)
+                        .background(
+                            tint(for: event.kind).opacity(0.12),
+                            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                        )
                     VStack(alignment: .leading, spacing: 1) {
                         Text(language.text("activity.kind.\(event.kind.rawValue)"))
                             .font(.subheadline.weight(.medium))
@@ -226,6 +244,7 @@ struct BackupTabView: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                 }
+                .frame(minHeight: 52)
             }
         } header: {
             Label(language.text("backup.tab.activity_header"), systemImage: "clock.arrow.circlepath")
@@ -233,6 +252,31 @@ struct BackupTabView: View {
     }
 
     // MARK: - Helpers
+
+    private func emptyStatus(_ systemName: String, text: String) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: systemName)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundStyle(AppTheme.accent)
+                .frame(width: 32, height: 32)
+                .background(
+                    AppTheme.accent.opacity(0.10),
+                    in: RoundedRectangle(cornerRadius: 9, style: .continuous)
+                )
+                .accessibilityHidden(true)
+            Text(text)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 6)
+        .frame(
+            maxWidth: .infinity,
+            minHeight: AppTheme.minimumTapTarget,
+            alignment: .leading
+        )
+        .accessibilityElement(children: .combine)
+    }
 
     private func icon(for kind: ActivityEvent.Kind) -> String {
         switch kind {

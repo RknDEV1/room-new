@@ -10,7 +10,9 @@ enum AppTheme {
     )
     static let pageBackground = Color(uiColor: .systemBackground)
     static let consoleBackground = Color(uiColor: .secondarySystemBackground)
+    static let groupedBackground = Color(uiColor: .systemGroupedBackground)
     static let pageInset: CGFloat = 16
+    static let minimumTapTarget: CGFloat = 44
     static let rowIconSize: CGFloat = 17
     static let rowIconFrame: CGFloat = 28
     static let fileRowIconSize: CGFloat = 17
@@ -57,6 +59,23 @@ struct AppRowIcon: View {
     }
 }
 
+struct AppToolbarIcon: View {
+    let systemName: String
+
+    var body: some View {
+        Image(systemName: systemName)
+            .font(.system(size: 17, weight: .semibold))
+            .foregroundStyle(AppTheme.accent)
+            .frame(width: AppTheme.minimumTapTarget, height: AppTheme.minimumTapTarget)
+            .background(.regularMaterial, in: Circle())
+            .overlay {
+                Circle()
+                    .strokeBorder(Color(uiColor: .separator).opacity(0.18), lineWidth: 0.5)
+            }
+            .accessibilityHidden(true)
+    }
+}
+
 struct AppSearchField: View {
     @Binding var text: String
     let prompt: String
@@ -88,7 +107,7 @@ struct AppSearchField: View {
             }
         }
         .padding(.horizontal, 11)
-        .frame(minHeight: 36)
+        .frame(minHeight: AppTheme.minimumTapTarget)
         .background(
             Color(uiColor: .secondarySystemFill),
             in: RoundedRectangle(cornerRadius: 10, style: .continuous)
