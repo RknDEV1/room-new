@@ -11,47 +11,6 @@ struct SettingsView: View {
     // Gates high-risk experimental flows (Siri AI experimental mode) behind
     // an explicit opt-in; the flows stay hidden until this is on.
     @AppStorage(FeatureVisibility.developerModeStorageKey) private var experimentalFeaturesEnabled = false
-    @State private var updateStatus: String?
-    @State private var updateURL: URL?
-    @State private var isCheckingUpdate = false
-
-    private func checkUpdateManually() {
-        isCheckingUpdate = true
-        updateStatus = nil
-        updateURL = nil
-        Task {
-            // Manual check uses the outcome-bearing probe: "already latest"
-            // and "the probe itself failed" must not collapse into one line.
-            let outcome = await AppUpdateChecker.checkWithOutcome()
-            await MainActor.run {
-                isCheckingUpdate = false
-                switch outcome {
-                case .updateAvailable(let offer):
-                    updateStatus = language.text("settings.update_new", offer.version)
-                    // Prefer the IPA the manifest pins; fall back to the page.
-                    updateURL = offer.downloadURL ?? offer.url
-                case .upToDate:
-                    updateStatus = language.text("settings.update_latest")
-                case .failure(let reason):
-                    // A blocked API (403 / rate limit) must not leave the
-                    // user without an entry point: the releases page and the
-                    // static manifest stay reachable when the API does not.
-                    updateURL = AppUpdateChecker.fallbackURL
-                    switch reason {
-                    case .offline:
-                        updateStatus = language.text("update.failure.offline")
-                    case .httpStatus(let code):
-                        updateStatus = language.text("update.failure.http", Int64(code))
-                    case .badResponse:
-                        updateStatus = language.text("update.failure.bad_response")
-                    case .other(let detail):
-                        updateStatus = language.text("update.failure.other") + " " + detail
-                    }
-                }
-            }
-        }
-    }
-
     var body: some View {
         NavigationStack {
             Form {
@@ -129,39 +88,6 @@ struct SettingsView: View {
                     Text(language.text("settings.sound_effects"))
                 } footer: {
                     Text(language.text("settings.sound_effects_footer"))
-                }
-
-                Section {
-                    Button {
-                        checkUpdateManually()
-                    } label: {
-                        HStack {
-                            Label(
-                                language.text("settings.check_update"),
-                                systemImage: "arrow.triangle.down.circle"
-                            )
-                            Spacer()
-                            if isCheckingUpdate {
-                                ProgressView().controlSize(.small)
-                            } else if let updateStatus {
-                                Text(updateStatus)
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
-                            }
-                        }
-                    }
-                    .disabled(isCheckingUpdate)
-
-                    if let updateURL {
-                        Link(destination: updateURL) {
-                            Label(language.text("update.open_download"), systemImage: "safari")
-                                .foregroundStyle(AppTheme.accent)
-                        }
-                    }
-                } header: {
-                    Text(language.text("settings.update_header"))
-                } footer: {
-                    Text(language.text("settings.update_footer"))
                 }
 
                 Section {
@@ -261,6 +187,8 @@ struct SettingsView: View {
                 }
             }
             .tint(AppTheme.accent)
+            .scrollContentBackground(.hidden)
+            .background(AppTheme.groupedBackground)
             .navigationTitle(language.text("settings.title"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -281,5 +209,4 @@ struct SettingsView: View {
         guard SandboxAccess.needsWorseQuery else { return "—" }
         return SandboxAccess.appGroup ?? language.text("settings.app_group_missing")
     }
-
-    }
+}

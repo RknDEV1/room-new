@@ -12,10 +12,10 @@ struct ThreeOneOSSixApp: App {
     @AppStorage(AppLanguage.storageKey) private var languageCode = AppLanguage.english.rawValue
     @State private var showOnboarding = OnboardingStore.shouldShow()
     @State private var showAttribution = false
-    @State private var updateOffer: AppUpdateChecker.Offer?
     @State private var configImportError: String?
-    @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(AppVisualTheme.storageKey)
+    private var themeRawValue = AppVisualTheme.defaultTheme.rawValue
 
     init() {
         // Seed the UI language before the first view body runs. `@AppStorage`
@@ -67,22 +67,6 @@ struct ThreeOneOSSixApp: App {
         }
     }
 
-    private func checkForUpdate() {
-        Task {
-            guard let offer = await AppUpdateChecker.check() else { return }
-            await MainActor.run { updateOffer = offer }
-        }
-    }
-
-    /// Foreground-switch variant: 30-minute throttle lives in the checker
-    /// (persisted), so repeated quick app switches cost nothing.
-    private func checkForUpdateThrottled() {
-        Task {
-            guard let offer = await AppUpdateChecker.throttledForegroundCheck() else { return }
-            await MainActor.run { updateOffer = offer }
-        }
-    }
-
     var body: some Scene {
         WindowGroup {
             ZStack {
@@ -105,7 +89,6 @@ struct ThreeOneOSSixApp: App {
                             showOnboarding = false
                         }
                         appState.detectSupport()
-                        checkForUpdate()
                     }
                     .environment(\.appLanguage, language)
                     .environment(\.locale, language.locale)
@@ -117,6 +100,10 @@ struct ThreeOneOSSixApp: App {
                     .zIndex(1)
                 }
             }
+            .background(AppTheme.pageBackground.ignoresSafeArea())
+            .preferredColorScheme(
+                (AppVisualTheme(rawValue: themeRawValue) ?? .defaultTheme).preferredColorScheme
+            )
             .displayIdentityAttribution(isPresented: $showAttribution, enabled: !showOnboarding)
             .sheet(isPresented: $showAttribution) {
                 DisplayAttributionSheet()
@@ -134,34 +121,12 @@ struct ThreeOneOSSixApp: App {
             } message: {
                 Text(configImportError ?? "")
             }
-            .alert(item: $updateOffer) { offer in
-                Alert(
-                    title: Text(language.text("update.title")),
-                    message: Text(language.text("update.message", offer.version) + "\n" + language.text("update.current", AppInfo.appVersion)),
-                    primaryButton: .default(Text(language.text("update.agree"))) {
-                        // Straight to the IPA when the manifest pins one;
-                        // the release page is the fallback.
-                        UIApplication.shared.open(offer.downloadURL ?? offer.url)
-                    },
-                    secondaryButton: .cancel(Text(language.text("common.cancel"))) {}
-                )
-            }
             .onAppear {
                 if !showOnboarding {
                     appState.detectSupport()
-                    checkForUpdate()
                 }
                 migrationTaskCenter.refreshPendingResumes()
                 importSharedConfigPackages()
-            }
-            .onChange(of: scenePhase) { phase in
-                guard phase == .active, !showOnboarding else { return }
-                appState.detectSupport()
-                // 3.2.4: also probe for updates on foreground switches —
-                // the cold-start check alone misses releases published
-                // while the app idles in the background. Throttled to one
-                // probe per 30 minutes; failures stay silent here.
-                checkForUpdateThrottled()
             }
             .onOpenURL { url in
                 // Config backup packages (.3106cfg) route to the migration

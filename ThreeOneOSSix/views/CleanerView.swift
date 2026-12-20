@@ -87,6 +87,7 @@ struct CleanerView: View {
                     .listStyle(.insetGrouped)
                     .scrollContentBackground(.hidden)
                     .background(AppTheme.groupedBackground)
+                    .tint(AppTheme.accent)
             }
             .navigationTitle(language.text("cleaner.title"))
             .navigationBarTitleDisplayMode(.inline)
@@ -317,11 +318,15 @@ struct CleanerView: View {
             ToolbarItemGroup(placement: .navigationBarTrailing) {
                 sortMenu
                 refreshButton
+                AppThemeCycleButton()
                 settingsButton
             }
         } else {
             ToolbarItem(placement: .navigationBarLeading) {
                 refreshButton
+            }
+            ToolbarItem(placement: .navigationBarTrailing) {
+                AppThemeCycleButton()
             }
             ToolbarItem(placement: .navigationBarTrailing) {
                 settingsButton
@@ -425,6 +430,7 @@ struct CleanerView: View {
             .frame(maxWidth: .infinity, minHeight: 44)
         }
         .buttonStyle(.borderedProminent)
+        .tint(AppTheme.accent)
         .disabled(selectedBundleIDs.isEmpty || isBusy)
         .padding(.vertical, 4)
     }

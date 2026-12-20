@@ -27,7 +27,7 @@ struct RepositoryHomeView: View {
                 .padding(.top, 16)
                 .padding(.bottom, 32)
             }
-            .background(Color(uiColor: .systemGroupedBackground))
+            .background(AppTheme.groupedBackground)
             .refreshable {
                 await store.refreshAllAndWait()
                 rebuildFeed()
@@ -150,7 +150,7 @@ struct RepositoryHomeView: View {
                     }
                 }
                 .background(
-                    Color(uiColor: .systemBackground),
+                    AppTheme.cardBackground,
                     in: RoundedRectangle(
                         cornerRadius: AppTheme.contentCardCornerRadius,
                         style: .continuous
@@ -190,7 +190,7 @@ struct RepositoryHomeView: View {
         .padding(.horizontal, 20)
         .padding(.vertical, 48)
         .background(
-            Color(uiColor: .systemBackground),
+            AppTheme.cardBackground,
             in: RoundedRectangle(
                 cornerRadius: AppTheme.contentCardCornerRadius,
                 style: .continuous

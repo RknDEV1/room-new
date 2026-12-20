@@ -112,8 +112,9 @@ struct OnboardingView: View {
         .padding(14)
         .background(
             (supported ? Color.green : Color.red).opacity(0.10),
-            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+            in: RoundedRectangle(cornerRadius: 18, style: .continuous)
         )
+        .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(AppTheme.border, lineWidth: 0.8) }
         .accessibilityElement(children: .combine)
     }
 
@@ -125,9 +126,10 @@ struct OnboardingView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
             .background(
-                Color(uiColor: .secondarySystemBackground),
-                in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+                AppTheme.cardBackground,
+                in: RoundedRectangle(cornerRadius: 18, style: .continuous)
             )
+            .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(AppTheme.border, lineWidth: 0.8) }
     }
 
     private var versionMatrix: some View {
@@ -186,9 +188,10 @@ struct OnboardingView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
         .background(
-            Color(uiColor: .secondarySystemBackground),
-            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+            AppTheme.cardBackground,
+            in: RoundedRectangle(cornerRadius: 18, style: .continuous)
         )
+        .overlay { RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(AppTheme.border, lineWidth: 0.8) }
     }
 
     private var controls: some View {
@@ -245,8 +248,9 @@ struct OnboardingView: View {
         .font(.subheadline)
         .padding(12)
         .background(
-            Color(uiColor: .secondarySystemBackground),
-            in: RoundedRectangle(cornerRadius: 10, style: .continuous)
+            AppTheme.cardBackground,
+            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
         )
+        .overlay { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(AppTheme.border, lineWidth: 0.8) }
     }
 }

@@ -132,6 +132,8 @@ struct FileBrowserView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .background(AppTheme.groupedBackground)
             .environment(\.defaultMinListRowHeight, AppTheme.fileRowHeight)
             .scrollDismissesKeyboard(.interactively)
             .overlay {
@@ -522,7 +524,7 @@ struct FileBrowserView: View {
     private func rowBackground(_ entry: FileEntry) -> Color {
         highlightedEntryID == entry.id
             ? AppTheme.accent.opacity(0.16)
-            : Color(uiColor: .secondarySystemGroupedBackground)
+            : AppTheme.cardBackground
     }
 
     private func scheduleHighlight(_ proxy: ScrollViewProxy) {
@@ -1828,9 +1830,9 @@ private struct FileEntryRow: View {
     }
 
     private var tint: Color {
-        if entry.isDirectory { return .blue }
+        if entry.isDirectory { return AppTheme.accent }
         if ["jpg", "jpeg", "png", "gif", "heic", "webp"].contains(fileExtension) {
-            return .purple
+            return AppTheme.secondaryAccent
         }
         return AppTheme.accent
     }

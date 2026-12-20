@@ -30,6 +30,8 @@ struct BackupTabView: View {
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(AppTheme.groupedBackground)
+            .tint(AppTheme.accent)
+            .listRowSeparatorTint(AppTheme.border)
             .navigationTitle(language.text("backup.tab.title"))
             .navigationBarTitleDisplayMode(.inline)
             .refreshable {
@@ -49,6 +51,9 @@ struct BackupTabView: View {
                         AppToolbarIcon(systemName: "plus")
                     }
                     .accessibilityLabel(language.text("fullbackup.create"))
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    AppThemeCycleButton()
                 }
             }
             .alert(item: $activeAlert, content: alertContent)

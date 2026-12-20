@@ -8,6 +8,8 @@ struct FeatureHubView: View {
     @Environment(\.appLanguage) private var language
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @EnvironmentObject private var taskCenter: MigrationTaskCenter
+    @AppStorage(AppBannerSelection.storageKey)
+    private var selectedBannerIndex = AppBannerSelection.defaultIndex
     // Page-level single entrance: the whole card list fades/slides in once.
     // Per-row @State animations would replay when List recycles rows.
     @State private var entranceShown = false
@@ -18,6 +20,47 @@ struct FeatureHubView: View {
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    AppCardSurface(padding: 18) {
+                        HStack(spacing: 15) {
+                            AppLogo(size: 58)
+                            VStack(alignment: .leading, spacing: 5) {
+                                Text("3106")
+                                    .font(.title2.weight(.bold))
+                                    .foregroundStyle(.primary)
+                                Text(language.text("home.status"))
+                                    .font(.subheadline.weight(.medium))
+                                    .foregroundStyle(.secondary)
+                                Text("\(appVersion)  ·  \(SandboxAccess.backend.displayName)")
+                                    .font(.caption.monospaced())
+                                    .foregroundStyle(AppTheme.accent)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.75)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                    }
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+
+                    AppCardSurface(padding: 0) {
+                        AnimatedGIFView(
+                            resourceName: AppBannerSelection.resourceName(for: selectedBannerIndex)
+                        )
+                        .aspectRatio(1.76, contentMode: .fit)
+                        .frame(maxWidth: .infinity)
+                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .accessibilityLabel(
+                            String(format: "Animated banner %02d of %02d", AppBannerSelection.normalizedIndex(selectedBannerIndex) + 1, AppBannerSelection.resourceNames.count)
+                        )
+                        .accessibilityHint("Use the banner button in the navigation bar to change it")
+                    }
+                    .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                    .listRowBackground(Color.clear)
+                    .listRowSeparator(.hidden)
+                }
+
                 Section {
                     LabeledContent(language.text("home.version"), value: appVersion)
                     LabeledContent(
@@ -295,6 +338,7 @@ struct FeatureHubView: View {
             .listStyle(.insetGrouped)
             .scrollContentBackground(.hidden)
             .background(AppTheme.groupedBackground)
+            .tint(AppTheme.accent)
             .navigationTitle(language.text("tab.features"))
             .navigationBarTitleDisplayMode(.inline)
             .opacity(entranceShown ? 1 : 0)
@@ -314,6 +358,12 @@ struct FeatureHubView: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     utilityMenu
                 }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    AppBannerCycleButton()
+                }
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    AppThemeCycleButton()
+                }
             }
         }
     }
@@ -323,20 +373,23 @@ struct FeatureHubView: View {
         detail: String,
         icon: String
     ) -> some View {
-        HStack(spacing: 12) {
-            AppRowIcon(systemName: icon, symbolSize: 18, frameSize: 38)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(language.text(titleKey))
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.primary)
-                Text(language.text(detail))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+        AppCardSurface(padding: 12, cornerRadius: 18) {
+            HStack(spacing: 13) {
+                AppRowIcon(systemName: icon, symbolSize: 18, frameSize: 42)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(language.text(titleKey))
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.primary)
+                    Text(language.text(detail))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, 8)
-        .frame(minHeight: 68, alignment: .leading)
+        .frame(minHeight: 69, alignment: .leading)
     }
 
     private func sectionHeader(_ key: String) -> some View {
