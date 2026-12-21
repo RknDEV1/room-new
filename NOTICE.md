@@ -19,6 +19,7 @@
 - **Pocket Poster / Nugget**，作者 LeminLimez 及贡献者，GPL-3.0。`.tendies` 壁纸格式与相关实现基础。
 - **Dopamine**，作者 opa334 及贡献者。iOS 17/18 内核利用基础。
 - **CrazyMind90**。FilzaSlop 沙盒逃逸基础。
+- **Animated banner artwork**：`ThreeOneOSSix/Banners/{bkebe,dope1black,dope2white,evergarden2,eyesbanner}.gif` 来自 `RknDEV1/discord` 的 `Discord/Discord/Resources/`。源仓库未发现针对这些图像素材的单独许可证或授权声明；此处仅记录来源，不表示素材受本项目 GPL-3.0 覆盖，也不授予额外权利。素材仍受各自权利人适用条款约束。
 
 本项目的原始部分按 GPL-3.0 发布。上述第三方代码仍受其各自版权与许可证约束；本项目不重新许可这些代码。
 

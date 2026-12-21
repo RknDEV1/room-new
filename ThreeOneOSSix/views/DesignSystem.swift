@@ -141,8 +141,46 @@ struct AppCardBorder: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            .strokeBorder(AppTheme.border, lineWidth: 0.8)
+            .strokeBorder(
+                LinearGradient(
+                    colors: [
+                        Color.white.opacity(AppTheme.selected.preferredColorScheme == .dark ? 0.34 : 0.65),
+                        AppTheme.border,
+                        AppTheme.accent.opacity(0.18)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ),
+                lineWidth: 0.8
+            )
             .accessibilityHidden(true)
+    }
+}
+
+struct AppGlassBackground: View {
+    var cornerRadius: CGFloat = AppTheme.contentCardCornerRadius
+    var tint: Color = AppTheme.accent
+    var focused = false
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+        ZStack {
+            shape.fill(.ultraThinMaterial)
+            shape.fill(AppTheme.cardBackground.opacity(0.58))
+            shape.fill(tint.opacity(focused ? 0.13 : 0.045))
+            shape.fill(
+                LinearGradient(
+                    colors: [
+                        Color.white.opacity(focused ? 0.20 : 0.15),
+                        Color.clear,
+                        Color.white.opacity(0.035)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
+        }
+        .compositingGroup()
     }
 }
 
@@ -164,22 +202,134 @@ struct AppCardSurface<Content: View>: View {
     var body: some View {
         content
             .padding(padding)
-            .background {
-                ZStack {
-                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                        .fill(AppTheme.cardBackground)
-                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [AppTheme.accent.opacity(0.075), .clear],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                }
-            }
+            .background { AppGlassBackground(cornerRadius: cornerRadius) }
             .overlay { AppCardBorder(cornerRadius: cornerRadius) }
-            .shadow(color: AppTheme.shadow, radius: 18, x: 0, y: 7)
+            .shadow(color: AppTheme.shadow, radius: 18, x: 0, y: 8)
+    }
+}
+
+struct AppBannerPanel<Content: View>: View {
+    var cornerRadius: CGFloat = 26
+    let content: Content
+
+    init(cornerRadius: CGFloat = 26, @ViewBuilder content: () -> Content) {
+        self.cornerRadius = cornerRadius
+        self.content = content()
+    }
+
+    var body: some View {
+        content
+            .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+            .overlay(alignment: .bottom) {
+                LinearGradient(
+                    colors: [.clear, Color.black.opacity(0.44)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .frame(height: 60)
+                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+                .allowsHitTesting(false)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [Color.white.opacity(0.38), AppTheme.border, Color.white.opacity(0.12)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 0.8
+                    )
+            }
+            .compositingGroup()
+            .shadow(color: Color.black.opacity(0.42), radius: 24, x: 0, y: 11)
+    }
+}
+
+struct AppGlassTabItem: Identifiable {
+    let id: Int
+    let title: String
+    let systemImage: String
+}
+
+struct AppGlassTabBar: View {
+    let items: [AppGlassTabItem]
+    @Binding var selection: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var activeColor: Color {
+        AppTheme.selected.preferredColorScheme == .dark ? .white : AppTheme.accent
+    }
+
+    var body: some View {
+        HStack(spacing: 3) {
+            ForEach(items) { item in
+                let isSelected = selection == item.id
+                Button {
+                    guard !isSelected else { return }
+                    UISelectionFeedbackGenerator().selectionChanged()
+                    withAnimation(reduceMotion ? nil : .interactiveSpring(response: 0.32, dampingFraction: 0.84)) {
+                        selection = item.id
+                    }
+                } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: item.systemImage)
+                            .font(.system(size: 17, weight: .semibold))
+                            .symbolRenderingMode(.hierarchical)
+                        Text(item.title)
+                            .font(.system(size: 9, weight: .semibold))
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.78)
+                    }
+                    .foregroundStyle(isSelected ? activeColor : Color.secondary)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 54)
+                    .background {
+                        if isSelected {
+                            RoundedRectangle(cornerRadius: 17, style: .continuous)
+                                .fill(AppTheme.accent.opacity(0.22))
+                                .overlay {
+                                    RoundedRectangle(cornerRadius: 17, style: .continuous)
+                                        .strokeBorder(Color.white.opacity(0.22), lineWidth: 0.7)
+                                }
+                                .shadow(color: AppTheme.accent.opacity(0.24), radius: 9, y: 3)
+                        }
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
+            }
+        }
+        .padding(5)
+        .background {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(.ultraThinMaterial)
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(AppTheme.pageBackground.opacity(0.68))
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.17), Color.clear],
+                        startPoint: .top,
+                        endPoint: .center
+                    )
+                )
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .strokeBorder(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.36), AppTheme.border],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 0.8
+                )
+        }
+        .shadow(color: Color.black.opacity(0.34), radius: 16, y: 7)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 5)
+        .frame(maxWidth: 580)
+        .frame(maxWidth: .infinity)
     }
 }
 
@@ -188,9 +338,12 @@ struct AppPressableStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.985 : 1)
-            .opacity(configuration.isPressed ? 0.84 : 1)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.14), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.975 : 1)
+            .opacity(configuration.isPressed ? 0.88 : 1)
+            .animation(
+                reduceMotion ? nil : .spring(response: 0.26, dampingFraction: 0.82),
+                value: configuration.isPressed
+            )
     }
 }
 
@@ -201,13 +354,23 @@ struct AppRowIcon: View {
     var frameSize: CGFloat = AppTheme.rowIconFrame
 
     var body: some View {
+        let tile = RoundedRectangle(cornerRadius: 10, style: .continuous)
         ZStack {
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .fill(tint.opacity(0.13))
+            tile.fill(.ultraThinMaterial)
+            tile.fill(tint.opacity(0.13))
+            tile.fill(
+                LinearGradient(
+                    colors: [Color.white.opacity(0.18), Color.clear],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
             Image(systemName: systemName)
                 .font(.system(size: symbolSize, weight: .semibold))
                 .foregroundStyle(tint)
         }
+        .overlay { tile.strokeBorder(tint.opacity(0.24), lineWidth: 0.7) }
+        .shadow(color: tint.opacity(0.12), radius: 7, y: 2)
         .frame(width: frameSize, height: frameSize)
         .accessibilityHidden(true)
     }
@@ -221,8 +384,29 @@ struct AppToolbarIcon: View {
             .font(.system(size: 16, weight: .semibold))
             .foregroundStyle(AppTheme.accent)
             .frame(width: AppTheme.minimumTapTarget, height: AppTheme.minimumTapTarget)
-            .background(AppTheme.cardBackground.opacity(0.9), in: Circle())
-            .overlay { Circle().strokeBorder(AppTheme.border, lineWidth: 0.8) }
+            .background {
+                Circle().fill(.ultraThinMaterial)
+                Circle().fill(AppTheme.cardBackground.opacity(0.58))
+                Circle().fill(AppTheme.accent.opacity(0.05))
+                Circle().fill(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.30), Color.clear],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+            }
+            .overlay {
+                Circle().strokeBorder(
+                    LinearGradient(
+                        colors: [Color.white.opacity(0.55), AppTheme.border],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 0.8
+                )
+            }
+            .shadow(color: AppTheme.accent.opacity(0.16), radius: 9, y: 3)
             .accessibilityHidden(true)
     }
 }
@@ -255,17 +439,11 @@ struct AppSearchField: View {
         }
         .padding(.horizontal, 14)
         .frame(minHeight: AppTheme.minimumTapTarget)
-        .background(
-            AppTheme.cardBackground,
-            in: RoundedRectangle(cornerRadius: 15, style: .continuous)
-        )
-        .overlay {
-            RoundedRectangle(cornerRadius: 15, style: .continuous)
-                .strokeBorder(AppTheme.border, lineWidth: 0.8)
-        }
+        .background { AppGlassBackground(cornerRadius: 16, tint: AppTheme.accent) }
+        .overlay { AppCardBorder(cornerRadius: 16) }
+        .shadow(color: AppTheme.shadow, radius: 10, y: 4)
         .padding(.horizontal, AppTheme.pageInset)
         .padding(.vertical, 9)
-        .background(.bar)
     }
 }
 
@@ -295,7 +473,14 @@ struct AppLogo: View {
 enum AppBannerSelection {
     static let storageKey = "appearance.selectedBannerIndex"
     static let defaultIndex = 0
-    static let resourceNames = (1...5).map { String(format: "banner_%02d", $0) }
+    static let resourceNames = ["bkebe", "dope1black", "dope2white", "evergarden2", "eyesbanner"]
+    static let displayTitles = [
+        "Banner animado",
+        "WA Business - Black",
+        "WA Business - White",
+        "WA Business 8.0",
+        "Eyes Banner"
+    ]
 
     static func normalizedIndex(_ index: Int) -> Int {
         resourceNames.indices.contains(index) ? index : defaultIndex
@@ -417,34 +602,186 @@ private enum AnimatedGIFLoader {
     }
 }
 
-struct AppBannerCycleButton: View {
+struct AppBannerThumbnail: View {
+    let resourceName: String
+    var width: CGFloat = 92
+    var height: CGFloat = 42
+
+    @State private var image: UIImage?
+
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(AppTheme.elevatedBackground)
+            if let image {
+                Image(uiImage: image)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Image(systemName: "film.fill")
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(AppTheme.accent.opacity(0.8))
+            }
+        }
+        .frame(width: width, height: height)
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(Color.white.opacity(0.20), lineWidth: 0.7)
+        }
+        .onAppear(perform: load)
+        .accessibilityHidden(true)
+    }
+
+    private func load() {
+        guard image == nil,
+              let url = Bundle.main.url(forResource: resourceName, withExtension: "gif", subdirectory: "Banners") else {
+            return
+        }
+        let maxPixelSize = Int(max(width, height) * 3)
+        DispatchQueue.global(qos: .userInitiated).async {
+            let thumbnail: UIImage?
+            if let source = CGImageSourceCreateWithURL(url as CFURL, nil) {
+                let options: [CFString: Any] = [
+                    kCGImageSourceCreateThumbnailFromImageAlways: true,
+                    kCGImageSourceThumbnailMaxPixelSize: maxPixelSize,
+                    kCGImageSourceCreateThumbnailWithTransform: true
+                ]
+                thumbnail = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+                    .map(UIImage.init(cgImage:))
+            } else {
+                thumbnail = nil
+            }
+            DispatchQueue.main.async {
+                if let thumbnail { image = thumbnail }
+            }
+        }
+    }
+}
+
+struct AppBannerPickerButton: View {
     @AppStorage(AppBannerSelection.storageKey)
     private var selectedIndex = AppBannerSelection.defaultIndex
+    @Environment(\.appLanguage) private var language
+    @State private var isPresented = false
 
     private var currentIndex: Int {
         AppBannerSelection.normalizedIndex(selectedIndex)
     }
 
-    private var nextIndex: Int {
-        (currentIndex + 1) % AppBannerSelection.resourceNames.count
-    }
-
     var body: some View {
         Button {
-            let newIndex = nextIndex
-            selectedIndex = newIndex
-            UISelectionFeedbackGenerator().selectionChanged()
-            UIAccessibility.post(
-                notification: .announcement,
-                argument: String(format: "Banner %02d of %02d", newIndex + 1, AppBannerSelection.resourceNames.count)
-            )
+            isPresented = true
         } label: {
             AppToolbarIcon(systemName: "rectangle.stack.fill")
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Change banner")
-        .accessibilityValue(String(format: "Banner %02d of %02d", currentIndex + 1, AppBannerSelection.resourceNames.count))
-        .accessibilityHint("Cycles through the five animated banners")
+        .accessibilityLabel(language.text("home.banner.select_title"))
+        .accessibilityValue(language.text("home.banner.number", Int32(currentIndex + 1)))
+        .accessibilityHint(language.text("home.banner.select_hint"))
+        .sheet(isPresented: $isPresented) {
+            AppBannerPickerSheet(selectedIndex: $selectedIndex)
+                .presentationDetents([.fraction(0.82), .large])
+                .presentationDragIndicator(.visible)
+        }
+    }
+}
+
+private struct AppBannerPickerSheet: View {
+    @Binding var selectedIndex: Int
+    @Environment(\.appLanguage) private var language
+    @Environment(\.dismiss) private var dismiss
+
+    private var currentIndex: Int {
+        AppBannerSelection.normalizedIndex(selectedIndex)
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 12) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(language.text("home.banner.select_title"))
+                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                    Text(language.text("home.banner.select_hint"))
+                        .font(.system(size: 11, weight: .medium))
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                AppBannerPanel(cornerRadius: 22) {
+                    AnimatedGIFView(
+                        resourceName: AppBannerSelection.resourceName(for: currentIndex),
+                        maximumPixelSize: 720
+                    )
+                    .frame(maxWidth: .infinity)
+                    .aspectRatio(2.15, contentMode: .fit)
+                    .clipped()
+                }
+
+                ScrollView(.vertical) {
+                    VStack(spacing: 9) {
+                        ForEach(Array(AppBannerSelection.resourceNames.enumerated()), id: \.offset) { index, resourceName in
+                            let isSelected = currentIndex == index
+                            Button {
+                                UISelectionFeedbackGenerator().selectionChanged()
+                                withAnimation(.spring(response: 0.30, dampingFraction: 0.82)) {
+                                    selectedIndex = index
+                                }
+                                dismiss()
+                            } label: {
+                                HStack(spacing: 11) {
+                                    AppBannerThumbnail(resourceName: resourceName)
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(language.text("home.banner.number", Int32(index + 1)))
+                                            .font(.system(size: 13, weight: .semibold))
+                                            .foregroundStyle(.primary)
+                                        Text(AppBannerSelection.displayTitles[index])
+                                            .font(.system(size: 10, weight: .medium))
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1)
+                                        Text("\(resourceName).gif")
+                                            .font(.system(size: 9, design: .monospaced))
+                                            .foregroundStyle(.tertiary)
+                                            .lineLimit(1)
+                                    }
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    if isSelected {
+                                        Image(systemName: "checkmark.circle.fill")
+                                            .font(.system(size: 22, weight: .semibold))
+                                            .foregroundStyle(AppTheme.accent)
+                                    } else {
+                                        Image(systemName: "chevron.right")
+                                            .font(.system(size: 11, weight: .semibold))
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                                .padding(.horizontal, 11)
+                                .padding(.vertical, 9)
+                                .background {
+                                    AppGlassBackground(cornerRadius: 16, focused: isSelected)
+                                }
+                                .overlay { AppCardBorder(cornerRadius: 16) }
+                                .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+                            }
+                            .buttonStyle(AppPressableStyle())
+                            .accessibilityLabel("\(language.text("home.banner.number", Int32(index + 1))), \(AppBannerSelection.displayTitles[index])")
+                            .accessibilityAddTraits(isSelected ? .isSelected : [])
+                        }
+                    }
+                    .padding(.vertical, 2)
+                }
+                .frame(maxHeight: .infinity)
+            }
+            .padding(16)
+            .background(AppTheme.groupedBackground.ignoresSafeArea())
+            .navigationTitle(language.text("home.banner.select_title"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(language.text("common.close")) { dismiss() }
+                }
+            }
+        }
     }
 }
 

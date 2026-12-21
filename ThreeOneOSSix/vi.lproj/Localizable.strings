@@ -747,6 +747,9 @@
 "settings.backup" = "Sao lưu và khôi phục";
 "tab.features" = "Tính năng";
 "home.status" = "Trạng thái";
+"home.banner.select_title" = "Chọn biểu ngữ";
+"home.banner.select_hint" = "Chọn biểu ngữ động hiển thị trên màn hình chính.";
+"home.banner.number" = "Biểu ngữ %d";
 "home.version" = "Phiên bản";
 "home.backend" = "Backend truy cập";
 "home.app_group" = "App Group";

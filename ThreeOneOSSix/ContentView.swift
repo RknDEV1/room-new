@@ -131,48 +131,89 @@ struct ContentView: View {
                     .tag(section.rawValue)
             }
         }
-        .toolbarBackground(AppTheme.pageBackground.opacity(0.96), for: .tabBar)
-        .toolbarBackground(.visible, for: .tabBar)
+        .toolbar(.hidden, for: .tabBar)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            AppGlassTabBar(items: compactTabItems, selection: tabSelection)
+                .padding(.bottom, 3)
+        }
+        .background(AppTheme.pageBackground.ignoresSafeArea())
+    }
+
+    private var compactTabItems: [AppGlassTabItem] {
+        featureVisibility.visibleSections.map { section in
+            AppGlassTabItem(
+                id: section.rawValue,
+                title: language.text(section.titleKey),
+                systemImage: section.systemImage
+            )
+        }
     }
 
     private var regularLayout: some View {
         NavigationSplitView {
-            List {
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 10) {
+                        AppLogo(size: 34)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("3106")
+                                .font(.system(.headline, design: .rounded).weight(.bold))
+                            Text(language.text("tab.features"))
+                                .font(.caption2.weight(.medium))
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 8)
+
                 ForEach(featureVisibility.visibleSections) { section in
+                    let isSelected = section.rawValue == tabNavigation.selectedTab
                     Button {
-                        withAnimation(.easeInOut(duration: 0.18)) {
+                        withAnimation(.interactiveSpring(response: 0.30, dampingFraction: 0.84)) {
                             tabNavigation.select(section.rawValue)
                         }
                     } label: {
-                        Label(language.text(section.titleKey), systemImage: section.systemImage)
-                            .font(.system(
-                                size: 15,
-                                weight: section.rawValue == tabNavigation.selectedTab ? .semibold : .medium
-                            ))
-                            .foregroundStyle(
-                                section.rawValue == tabNavigation.selectedTab
-                                    ? AppTheme.accent
-                                    : Color.primary
+                        HStack(spacing: 11) {
+                            AppRowIcon(
+                                systemName: section.systemImage,
+                                tint: isSelected ? AppTheme.accent : Color.secondary,
+                                symbolSize: 15,
+                                frameSize: 34
                             )
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.vertical, 4)
-                            .contentShape(Rectangle())
+                            Text(language.text(section.titleKey))
+                                .font(.system(size: 14, weight: isSelected ? .semibold : .medium))
+                                .foregroundStyle(isSelected ? AppTheme.accent : Color.primary)
+                                .lineLimit(1)
+                            Spacer(minLength: 2)
+                            if isSelected {
+                                Circle()
+                                    .fill(AppTheme.secondaryAccent)
+                                    .frame(width: 6, height: 6)
+                                    .shadow(color: AppTheme.secondaryAccent.opacity(0.55), radius: 4)
+                            }
+                        }
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 8)
+                        .background {
+                            AppGlassBackground(cornerRadius: 16, focused: isSelected)
+                        }
+                        .overlay { AppCardBorder(cornerRadius: 16) }
+                        .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                     }
-                    .buttonStyle(.plain)
-                    .listRowBackground(
-                        section.rawValue == tabNavigation.selectedTab
-                            ? AppTheme.accent.opacity(0.14)
-                            : Color.clear
-                    )
+                    .buttonStyle(AppPressableStyle())
                     .accessibilityAddTraits(
-                        section.rawValue == tabNavigation.selectedTab ? .isSelected : []
+                        isSelected ? .isSelected : []
                     )
                 }
+                }
+                .padding(.horizontal, 11)
+                .padding(.top, 12)
+                .padding(.bottom, 16)
             }
-            .listStyle(.sidebar)
-            .scrollContentBackground(.hidden)
-            .background(AppTheme.groupedBackground)
+            .background(AppTheme.groupedBackground.ignoresSafeArea())
             .navigationTitle("3106")
+            .navigationBarTitleDisplayMode(.inline)
             .navigationSplitViewColumnWidth(min: 210, ideal: 240, max: 300)
         } detail: {
             sectionContent(selectedVisibleSection)

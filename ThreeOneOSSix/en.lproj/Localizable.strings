@@ -747,6 +747,9 @@
 "settings.backup" = "Backup & Restore";
 "tab.features" = "Features";
 "home.status" = "Status";
+"home.banner.select_title" = "Choose a banner";
+"home.banner.select_hint" = "Pick the animated banner shown on the home screen.";
+"home.banner.number" = "Banner %d";
 "home.version" = "Version";
 "home.backend" = "Access backend";
 "home.app_group" = "App Group";

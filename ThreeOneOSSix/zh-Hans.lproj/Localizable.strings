@@ -747,6 +747,9 @@
 "settings.backup" = "备份与恢复";
 "tab.features" = "功能";
 "home.status" = "运行状态";
+"home.banner.select_title" = "选择横幅";
+"home.banner.select_hint" = "选择在主屏幕显示的动态横幅。";
+"home.banner.number" = "横幅 %d";
 "home.version" = "版本";
 "home.backend" = "访问后端";
 "home.app_group" = "App Group";
