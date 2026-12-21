@@ -30,62 +30,62 @@ enum AppVisualTheme: String, CaseIterable, Identifiable {
 
     var accent: Color {
         switch self {
-        case .black: return Color(red: 0.94, green: 0.94, blue: 0.94)
-        case .gray: return Color(red: 0.79, green: 0.79, blue: 0.79)
-        case .white: return Color(red: 0.20, green: 0.20, blue: 0.20)
+        case .black: return Color(red: 0.424, green: 0.608, blue: 1.00)
+        case .gray: return Color(red: 0.424, green: 0.608, blue: 1.00)
+        case .white: return Color(red: 0.30, green: 0.49, blue: 0.91)
         case .pink: return Color(red: 0.70, green: 0.27, blue: 0.42)
         }
     }
 
     var secondaryAccent: Color {
         switch self {
-        case .black: return Color(red: 0.72, green: 0.72, blue: 0.72)
-        case .gray: return Color(red: 0.60, green: 0.60, blue: 0.60)
-        case .white: return Color(red: 0.38, green: 0.38, blue: 0.38)
+        case .black: return Color(red: 1.00, green: 0.478, blue: 0.00)
+        case .gray: return Color(red: 1.00, green: 0.478, blue: 0.00)
+        case .white: return Color(red: 0.91, green: 0.39, blue: 0.08)
         case .pink: return Color(red: 0.88, green: 0.54, blue: 0.64)
         }
     }
 
     var pageBackground: Color {
         switch self {
-        case .black: return Color(red: 0.035, green: 0.035, blue: 0.035)
-        case .gray: return Color(red: 0.108, green: 0.108, blue: 0.108)
-        case .white: return Color(red: 0.96, green: 0.96, blue: 0.96)
+        case .black: return Color(red: 0.008, green: 0.020, blue: 0.051)
+        case .gray: return Color(red: 0.027, green: 0.043, blue: 0.094)
+        case .white: return Color(red: 0.95, green: 0.96, blue: 0.98)
         case .pink: return Color(red: 1.00, green: 0.94, blue: 0.96)
         }
     }
 
     var groupedBackground: Color {
         switch self {
-        case .black: return Color(red: 0.075, green: 0.075, blue: 0.075)
-        case .gray: return Color(red: 0.129, green: 0.129, blue: 0.129)
-        case .white: return Color(red: 0.975, green: 0.975, blue: 0.975)
+        case .black: return Color(red: 0.025, green: 0.043, blue: 0.086)
+        case .gray: return Color(red: 0.047, green: 0.067, blue: 0.125)
+        case .white: return Color(red: 0.97, green: 0.976, blue: 0.99)
         case .pink: return Color(red: 1.00, green: 0.965, blue: 0.975)
         }
     }
 
     var cardBackground: Color {
         switch self {
-        case .black: return Color(red: 0.115, green: 0.115, blue: 0.115)
-        case .gray: return Color(red: 0.16, green: 0.16, blue: 0.16)
-        case .white: return .white
+        case .black: return Color(red: 0.055, green: 0.078, blue: 0.137)
+        case .gray: return Color(red: 0.075, green: 0.098, blue: 0.165)
+        case .white: return Color(red: 0.995, green: 0.997, blue: 1.00)
         case .pink: return Color(red: 1.00, green: 0.988, blue: 0.991)
         }
     }
 
     var elevatedBackground: Color {
         switch self {
-        case .black: return Color(red: 0.16, green: 0.16, blue: 0.16)
-        case .gray: return Color(red: 0.207, green: 0.207, blue: 0.207)
-        case .white: return .white
+        case .black: return Color(red: 0.090, green: 0.125, blue: 0.204)
+        case .gray: return Color(red: 0.110, green: 0.145, blue: 0.235)
+        case .white: return Color(red: 0.965, green: 0.975, blue: 0.995)
         case .pink: return .white
         }
     }
 
     var border: Color {
         switch self {
-        case .black: return Color.white.opacity(0.11)
-        case .gray: return Color.white.opacity(0.11)
+        case .black: return Color(red: 0.424, green: 0.608, blue: 1.00).opacity(0.15)
+        case .gray: return Color(red: 0.424, green: 0.608, blue: 1.00).opacity(0.13)
         case .white: return Color.black.opacity(0.065)
         case .pink: return Color(red: 0.62, green: 0.26, blue: 0.39).opacity(0.12)
         }
@@ -93,8 +93,8 @@ enum AppVisualTheme: String, CaseIterable, Identifiable {
 
     var shadow: Color {
         switch self {
-        case .black: return .black.opacity(0.24)
-        case .gray: return .black.opacity(0.24)
+        case .black: return Color(red: 0.12, green: 0.30, blue: 0.72).opacity(0.12)
+        case .gray: return Color(red: 0.12, green: 0.30, blue: 0.72).opacity(0.14)
         case .white: return .black.opacity(0.055)
         case .pink: return Color(red: 0.58, green: 0.25, blue: 0.38).opacity(0.09)
         }
@@ -121,7 +121,7 @@ enum AppTheme {
     static var border: Color { selected.border }
     static var shadow: Color { selected.shadow }
 
-    static let pageInset: CGFloat = 20
+    static let pageInset: CGFloat = 16
     static let minimumTapTarget: CGFloat = 44
     static let rowIconSize: CGFloat = 17
     static let rowIconFrame: CGFloat = 32
@@ -131,9 +131,9 @@ enum AppTheme {
     static let appIconSize: CGFloat = 36
     static let emptyIconSize: CGFloat = 30
     static let selectionIconSize: CGFloat = 18
-    static let contentCardCornerRadius: CGFloat = 22
-    static let contentCardInset: CGFloat = 18
-    static let contentCardPadding: CGFloat = 17
+    static let contentCardCornerRadius: CGFloat = 16
+    static let contentCardInset: CGFloat = 16
+    static let contentCardPadding: CGFloat = 16
 }
 
 struct AppCardBorder: View {
@@ -164,12 +164,22 @@ struct AppCardSurface<Content: View>: View {
     var body: some View {
         content
             .padding(padding)
-            .background(
-                AppTheme.cardBackground,
-                in: RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-            )
+            .background {
+                ZStack {
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .fill(AppTheme.cardBackground)
+                    RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [AppTheme.accent.opacity(0.075), .clear],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                }
+            }
             .overlay { AppCardBorder(cornerRadius: cornerRadius) }
-            .shadow(color: AppTheme.shadow, radius: 14, x: 0, y: 6)
+            .shadow(color: AppTheme.shadow, radius: 18, x: 0, y: 7)
     }
 }
 
@@ -192,7 +202,7 @@ struct AppRowIcon: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 11, style: .continuous)
+            RoundedRectangle(cornerRadius: 10, style: .continuous)
                 .fill(tint.opacity(0.13))
             Image(systemName: systemName)
                 .font(.system(size: symbolSize, weight: .semibold))
