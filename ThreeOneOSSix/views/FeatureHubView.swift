@@ -50,7 +50,12 @@ struct FeatureHubView: View {
                         )
                         .aspectRatio(1.76, contentMode: .fit)
                         .frame(maxWidth: .infinity)
-                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .clipShape(
+                            RoundedRectangle(
+                                cornerRadius: AppTheme.contentCardCornerRadius,
+                                style: .continuous
+                            )
+                        )
                         .accessibilityLabel(
                             String(format: "Animated banner %02d of %02d", AppBannerSelection.normalizedIndex(selectedBannerIndex) + 1, AppBannerSelection.resourceNames.count)
                         )
@@ -373,7 +378,7 @@ struct FeatureHubView: View {
         detail: String,
         icon: String
     ) -> some View {
-        AppCardSurface(padding: 12, cornerRadius: 18) {
+        AppCardSurface(padding: 12, cornerRadius: AppTheme.contentCardCornerRadius) {
             HStack(spacing: 13) {
                 AppRowIcon(systemName: icon, symbolSize: 18, frameSize: 42)
                 VStack(alignment: .leading, spacing: 3) {
@@ -394,8 +399,9 @@ struct FeatureHubView: View {
 
     private func sectionHeader(_ key: String) -> some View {
         Text(language.text(key))
-            .font(.headline.weight(.semibold))
-            .foregroundStyle(.primary)
+            .font(.system(size: 12, weight: .semibold, design: .rounded))
+            .tracking(0.9)
+            .foregroundStyle(AppTheme.accent.opacity(0.92))
             .textCase(nil)
             .padding(.top, 6)
     }

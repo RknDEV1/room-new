@@ -131,7 +131,7 @@ struct ContentView: View {
                     .tag(section.rawValue)
             }
         }
-        .toolbarBackground(.ultraThinMaterial, for: .tabBar)
+        .toolbarBackground(AppTheme.pageBackground.opacity(0.96), for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
     }
 
@@ -145,8 +145,17 @@ struct ContentView: View {
                         }
                     } label: {
                         Label(language.text(section.titleKey), systemImage: section.systemImage)
-                            .fontWeight(section.rawValue == tabNavigation.selectedTab ? .semibold : .regular)
+                            .font(.system(
+                                size: 15,
+                                weight: section.rawValue == tabNavigation.selectedTab ? .semibold : .medium
+                            ))
+                            .foregroundStyle(
+                                section.rawValue == tabNavigation.selectedTab
+                                    ? AppTheme.accent
+                                    : Color.primary
+                            )
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.vertical, 4)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
@@ -160,6 +169,9 @@ struct ContentView: View {
                     )
                 }
             }
+            .listStyle(.sidebar)
+            .scrollContentBackground(.hidden)
+            .background(AppTheme.groupedBackground)
             .navigationTitle("3106")
             .navigationSplitViewColumnWidth(min: 210, ideal: 240, max: 300)
         } detail: {
@@ -274,5 +286,6 @@ private struct CompactTabLabel: View {
                 .font(.system(size: 17, weight: .medium))
         }
         Text(title)
+            .font(.system(size: 10, weight: .semibold))
     }
 }
